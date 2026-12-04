@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instacart Catalog Manager — Multimodal Attribute Extraction</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23003d29'/%3E%3Cpath d='M9 10h14l-1.5 13h-11z' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 10a4 4 0 0 1 8 0' fill='none' stroke='%23ffffff' stroke-width='2.2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#overview" class="brand" data-nav="overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Instacart Catalog</span>
+          <span class="brand-sub">Multimodal Attribute Platform</span>
+        </span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <button type="button" class="nav-link is-active" data-view="overview">Overview</button>
+        <button type="button" class="nav-link" data-view="catalog">Catalog</button>
+        <button type="button" class="nav-link" data-view="extraction">
+          Extraction &amp; Review
+          <span class="nav-badge" id="navPendingBadge">1</span>
+        </button>
+        <button type="button" class="nav-link" data-view="stores">Stores &amp; Pricing</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="resetDemoBtn" title="Restore original dataset">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span class="btn-reset-text">Reset Data</span>
+        </button>
+        <button type="button" class="btn-menu" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-mobile" id="mobileNav" aria-label="Mobile navigation">
+      <button type="button" class="nav-link is-active" data-view="overview">Overview</button>
+      <button type="button" class="nav-link" data-view="catalog">Catalog</button>
+      <button type="button" class="nav-link" data-view="extraction">
+        <span>Extraction &amp; Review</span>
+        <span class="nav-badge" id="mobilePendingBadge">1</span>
+      </button>
+      <button type="button" class="nav-link" data-view="stores">Stores &amp; Pricing</button>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- ==================== OVERVIEW VIEW ==================== -->
+      <section class="view-panel is-active" id="view-overview" aria-labelledby="overviewHeading">
+        <div class="hero-card">
+          <div>
+            <span class="hero-kicker">Case Study Demonstration</span>
+            <h1 class="hero-title" id="overviewHeading">Text + Images In. Clean, Searchable Catalog Out.</h1>
+            <p class="hero-subtitle">
+              A centralized grocery catalog demonstrating multimodal attribute extraction, multi-store price normalization, duplicate prevention, and confidence-based human review.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn hero-btn-light" data-jump="catalog">Browse Product Catalog</button>
+              <button type="button" class="btn hero-btn-ghost" data-jump="extraction">Review Pending Extractions</button>
+            </div>
+          </div>
+
+          <div class="hero-stats" id="heroStats">
+            <div class="stat-tile">
+              <span class="stat-value" id="statProducts">3</span>
+              <span class="stat-label">Catalog Products</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statVerified">5</span>
+              <span class="stat-label">Verified Attributes</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statAccuracy">86.0%</span>
+              <span class="stat-label">Extraction Accuracy</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="statPending">1</span>
+              <span class="stat-label">Pending Review</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">What the Case Study Demanded &amp; How We Solved It</h2>
+              <p class="section-desc">Every requirement from the Instacart multimodal LLM case study is implemented and backed by the relational catalog database.</p>
+            </div>
+          </div>
+
+          <div class="card-grid-3">
+            <article class="surface-card">
+              <span class="case-tag is-solved">Demand 1 &bull; Clean Catalog</span>
+              <h3 class="card-title">Incomplete &amp; Inconsistent Store Data</h3>
+              <p class="card-copy"><strong>Demanded:</strong> Store feeds arrive incomplete or in varying formats.<br><strong>Solved:</strong> Standardized products across 6 categories, unified brands, size/weight, nutrition JSON, and normalized PKR store pricing.</p>
+              <button type="button" class="card-action-link" data-jump="catalog">Inspect standardized catalog &rarr;</button>
+            </article>
+
+            <article class="surface-card">
+              <span class="case-tag is-solved">Demand 2 &bull; Multimodal Input</span>
+              <h3 class="card-title">Attributes Hidden in Product Images</h3>
+              <p class="card-copy"><strong>Demanded:</strong> Extract details from images not found in text descriptions.<br><strong>Solved:</strong> Multimodal extraction analyzes both descriptions and product images, storing sources and scores per run.</p>
+              <button type="button" class="card-action-link" data-jump="extraction">Run image/text extraction &rarr;</button>
+            </article>
+
+            <article class="surface-card">
+              <span class="case-tag is-solved">Demand 3 &bull; Automated Pipeline</span>
+              <h3 class="card-title">Add &rarr; Extract &rarr; Validate &rarr; Verify</h3>
+              <p class="card-copy"><strong>Demanded:</strong> New products must trigger extraction, validation, and verified storage.<br><strong>Solved:</strong> Adding a product automatically extracts attributes, auto-verifies high confidence (&ge;80%), and queues uncertain ones.</p>
+              <button type="button" class="card-action-link" id="quickAddFlowBtn">Test add &amp; auto-extract &rarr;</button>
+            </article>
+
+            <article class="surface-card">
+              <span class="case-tag is-solved">Demand 4 &bull; Zero Duplicates</span>
+              <h3 class="card-title">Duplicate Prevention Across Stores</h3>
+              <p class="card-copy"><strong>Demanded:</strong> Accurate records without duplicate product entries.<br><strong>Solved:</strong> Unique <em>(product name + brand)</em> rule blocks duplicates while multiple stores attach their own prices to one master item.</p>
+              <button type="button" class="card-action-link" id="quickDuplicateTestBtn">Test duplicate guard &rarr;</button>
+            </article>
+
+            <article class="surface-card">
+              <span class="case-tag is-solved">Demand 5 &bull; Rich Search</span>
+              <h3 class="card-title">Search by Dietary &amp; Product Traits</h3>
+              <p class="card-copy"><strong>Demanded:</strong> Search by name, brand, category, dietary attributes, and traits.<br><strong>Solved:</strong> Real-time search across names and ingredients plus Category, Brand, Dietary Label, and Store filters.</p>
+              <button type="button" class="card-action-link" data-jump="catalog">Search &amp; filter catalog &rarr;</button>
+            </article>
+
+            <article class="surface-card">
+              <span class="case-tag is-solved">Demand 6 &bull; Quality Metrics</span>
+              <h3 class="card-title">Review, Error Tracking &amp; Accuracy</h3>
+              <p class="card-copy"><strong>Demanded:</strong> Track errors, review uncertain outputs, and measure LLM accuracy.<br><strong>Solved:</strong> Low-confidence outputs log errors and pause for review while overall extraction accuracy updates dynamically.</p>
+              <button type="button" class="card-action-link" data-jump="extraction">Open review &amp; accuracy &rarr;</button>
+            </article>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">How to Test the Solution &amp; Project</h2>
+              <p class="section-desc">Follow these 6 simple tests to verify every case-study requirement.</p>
+            </div>
+          </div>
+
+          <div class="card-grid-3">
+            <article class="surface-card">
+              <div class="test-card-head">
+                <span class="test-step-num">1</span>
+                <h3 class="card-title">Search &amp; Dietary Filtering</h3>
+              </div>
+              <p class="card-copy">Open <strong>Catalog</strong>, search by name or ingredient, filter by <strong>Category</strong>, <strong>Brand</strong>, <strong>Dietary</strong>, or <strong>Store</strong>, and click <strong>View Details</strong> to inspect nutrition and verified attributes.</p>
+            </article>
+
+            <article class="surface-card">
+              <div class="test-card-head">
+                <span class="test-step-num">2</span>
+                <h3 class="card-title">Add, Edit &amp; Upload Images</h3>
+              </div>
+              <p class="card-copy">Click <strong>+ Add Product</strong> (with photo upload or URL and auto-extraction) or click <strong>Edit</strong> on any product card to update its name, nutrition, ingredients, or image.</p>
+            </article>
+
+            <article class="surface-card">
+              <div class="test-card-head">
+                <span class="test-step-num">3</span>
+                <h3 class="card-title">Test Duplicate Blocking</h3>
+              </div>
+              <p class="card-copy">In <strong>+ Add Product</strong>, click <em>Fill Duplicate Example</em> (Whole Milk + Daily Choice) and submit to see the unique product-brand rule block duplicate records.</p>
+            </article>
+
+            <article class="surface-card">
+              <div class="test-card-head">
+                <span class="test-step-num">4</span>
+                <h3 class="card-title">Normalize Store Pricing</h3>
+              </div>
+              <p class="card-copy">Open <strong>Stores &amp; Pricing</strong> to view Karachi, Lahore, and Islamabad prices or attach a new PKR price to an existing master product without duplicating it.</p>
+            </article>
+
+            <article class="surface-card">
+              <div class="test-card-head">
+                <span class="test-step-num">5</span>
+                <h3 class="card-title">Review Uncertain Extractions</h3>
+              </div>
+              <p class="card-copy">Open <strong>Extraction &amp; Review</strong>, edit or approve the pending <em>Apple Juice — Ingredients</em> result (65% confidence), and observe the verified attribute and accuracy update.</p>
+            </article>
+
+            <article class="surface-card">
+              <div class="test-card-head">
+                <span class="test-step-num">6</span>
+                <h3 class="card-title">Track Errors &amp; Accuracy</h3>
+              </div>
+              <p class="card-copy">Run a new <strong>Product Image</strong> extraction, inspect the updated <strong>Accuracy %</strong> metric, and resolve or reopen alerts in <strong>Flagged Extraction Errors</strong>.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CATALOG VIEW ==================== -->
+      <section class="view-panel" id="view-catalog" aria-labelledby="catalogHeading">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title" id="catalogHeading">Product Catalog</h1>
+            <p class="section-desc">Centralized, deduplicated products with verified nutrition and multi-store availability.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="openAddProductBtn">+ Add Product</button>
+        </div>
+
+        <div class="toolbar-card" role="search">
+          <div>
+            <label for="catalogSearch" class="field-label">Search Catalog</label>
+            <input type="search" id="catalogSearch" class="input" placeholder="Search name, ingredient, or description...">
+          </div>
+          <div>
+            <label for="filterCategory" class="field-label">Category</label>
+            <select id="filterCategory" class="select"></select>
+          </div>
+          <div>
+            <label for="filterBrand" class="field-label">Brand</label>
+            <select id="filterBrand" class="select"></select>
+          </div>
+          <div>
+            <label for="filterDietary" class="field-label">Dietary Attribute</label>
+            <select id="filterDietary" class="select"></select>
+          </div>
+          <div>
+            <label for="filterStore" class="field-label">Store</label>
+            <select id="filterStore" class="select"></select>
+          </div>
+          <div>
+            <button type="button" class="btn btn-outline" id="clearFiltersBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+
+      <!-- ==================== EXTRACTION & REVIEW VIEW ==================== -->
+      <section class="view-panel" id="view-extraction" aria-labelledby="extractionHeading">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title" id="extractionHeading">Multimodal Extraction &amp; Review</h1>
+            <p class="section-desc">Extract attributes from product text or images, verify uncertain results, track errors, and measure LLM accuracy.</p>
+          </div>
+        </div>
+
+        <div class="card-grid-3" style="margin-bottom: 18px;" id="extractionMetricsGrid">
+          <article class="surface-card">
+            <span class="kv-label">Overall Extraction Accuracy</span>
+            <span class="stat-value" style="color: var(--brand-forest);" id="metricAccuracy">86.0%</span>
+            <span class="card-copy">Measured across completed LLM extraction runs.</span>
+          </article>
+          <article class="surface-card">
+            <span class="kv-label">Extraction Runs Logged</span>
+            <span class="stat-value" style="color: var(--brand-forest);" id="metricRuns">3</span>
+            <span class="card-copy">Combined text description, image, and multimodal runs.</span>
+          </article>
+          <article class="surface-card">
+            <span class="kv-label">Open Extraction Errors</span>
+            <span class="stat-value" style="color: var(--brand-carrot);" id="metricOpenErrors">0</span>
+            <span class="card-copy" id="metricErrorSummary">1 total logged issue tracked for resolution.</span>
+          </article>
+        </div>
+
+        <div class="split-panel">
+          <div class="form-stack">
+            <div class="panel-box">
+              <h2 class="panel-box-title">Run Attribute Extraction</h2>
+              <form id="extractionForm" class="form-stack">
+                <div>
+                  <label for="extractProductSelect" class="field-label">Select Product</label>
+                  <select id="extractProductSelect" class="select" required></select>
+                </div>
+                <div>
+                  <label for="extractSourceSelect" class="field-label">Input Source</label>
+                  <select id="extractSourceSelect" class="select">
+                    <option value="image">Product Image (OCR + Vision)</option>
+                    <option value="description">Text Description</option>
+                    <option value="multimodal">Image + Description</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="extractModelSelect" class="field-label">Extraction Model</label>
+                  <select id="extractModelSelect" class="select">
+                    <option value="Multimodal-LLM-v2">Multimodal-LLM-v2</option>
+                    <option value="Demo-LLM">Demo-LLM</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Run Extraction</button>
+              </form>
+            </div>
+
+            <div class="panel-box">
+              <h2 class="panel-box-title">Recent Extraction Runs</h2>
+              <div class="review-list" id="runsList"></div>
+            </div>
+          </div>
+
+          <div class="form-stack">
+            <div class="panel-box">
+              <div class="section-head" style="margin-bottom: 12px;">
+                <div>
+                  <h2 class="panel-box-title" style="margin-bottom: 2px;">Human Review Queue</h2>
+                  <p class="section-desc" style="font-size: 0.84rem;">Results below 80% confidence wait here until approved or corrected.</p>
+                </div>
+                <select id="reviewStatusFilter" class="select" style="width: auto; min-width: 145px;" aria-label="Filter review queue">
+                  <option value="all">All Results</option>
+                  <option value="pending">Pending Only</option>
+                  <option value="approved">Approved Only</option>
+                  <option value="rejected">Rejected Only</option>
+                </select>
+              </div>
+              <div class="review-list" id="reviewList"></div>
+            </div>
+
+            <div class="panel-box">
+              <h2 class="panel-box-title">Flagged Extraction Errors</h2>
+              <div class="review-list" id="errorList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STORES & PRICING VIEW ==================== -->
+      <section class="view-panel" id="view-stores" aria-labelledby="storesHeading">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title" id="storesHeading">Stores &amp; Normalized Pricing</h1>
+            <p class="section-desc">Multiple stores share one master product entry with independent PKR pricing and availability.</p>
+          </div>
+        </div>
+
+        <div class="card-grid-3" id="storeSummaryGrid"></div>
+
+        <div class="section-block split-panel">
+          <div class="panel-box">
+            <h2 class="panel-box-title">Add or Update Store Listing</h2>
+            <form id="storeListingForm" class="form-stack">
+              <div>
+                <label for="listingStoreSelect" class="field-label">Store</label>
+                <select id="listingStoreSelect" class="select" required></select>
+              </div>
+              <div>
+                <label for="listingProductSelect" class="field-label">Catalog Product</label>
+                <select id="listingProductSelect" class="select" required></select>
+              </div>
+              <div>
+                <label for="listingPriceInput" class="field-label">Price (PKR)</label>
+                <input type="number" id="listingPriceInput" class="input" min="1" step="0.01" placeholder="e.g. 255" required>
+              </div>
+              <div>
+                <label for="listingStatusSelect" class="field-label">Availability</label>
+                <select id="listingStatusSelect" class="select">
+                  <option value="available">Available</option>
+                  <option value="limited">Limited Stock</option>
+                  <option value="out_of_stock">Out of Stock</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Store Price</button>
+            </form>
+          </div>
+
+          <div class="panel-box">
+            <div class="section-head" style="margin-bottom: 12px;">
+              <h2 class="panel-box-title" style="margin: 0;">Active Store Listings</h2>
+              <select id="storeListingFilter" class="select" style="width: auto; min-width: 170px;" aria-label="Filter listings by store"></select>
+            </div>
+            <div class="responsive-list" id="storeListingsList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Instacart Catalog Manager &bull; Multimodal Attribute Extraction Demo</span>
+      <span>Powered by the normalized catalog schema (local browser persistence enabled)</span>
+    </div>
+  </footer>
+
+  <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="detailModalTitle">Product Details</h2>
+        <button type="button" class="modal-close" data-close-modal="productModal" aria-label="Close product details">&times;</button>
+      </div>
+      <div class="modal-body" id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT PRODUCT MODAL ==================== -->
+  <div class="modal-backdrop" id="addProductModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="addModalTitle">Add Catalog Product</h2>
+        <button type="button" class="modal-close" data-close-modal="addProductModal" aria-label="Close product form">&times;</button>
+      </div>
+      <form id="addProductForm" class="modal-body">
+        <input type="hidden" id="editProductId" value="">
+        <div id="addProductAlert" class="alert-banner alert-error" hidden></div>
+
+        <div id="duplicateHelperRow" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span style="font-size: 0.82rem; color: var(--ink-secondary);">Unique rule: Product Name + Brand cannot duplicate an existing record.</span>
+          <button type="button" class="btn btn-outline btn-sm" id="fillDuplicateBtn">Fill Duplicate Example</button>
+        </div>
+
+        <div class="image-upload-box">
+          <div class="image-preview-thumb" id="productImagePreview">
+            <span>No image</span>
+          </div>
+          <div class="image-upload-controls">
+            <label for="newProductImageUrl" class="field-label">Product Image (Upload or URL)</label>
+            <input type="text" id="newProductImageUrl" class="input" placeholder="e.g. images/whole_milk.jpg or https://...">
+            <div class="image-upload-actions">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                Upload Image
+                <input type="file" id="newProductImageFile" accept="image/*" hidden>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="clearImageBtn">Remove Image</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div>
+            <label for="newProductName" class="field-label">Product Name *</label>
+            <input type="text" id="newProductName" class="input" placeholder="e.g. Greek Yogurt" required>
+          </div>
+          <div>
+            <label for="newProductCategory" class="field-label">Category *</label>
+            <select id="newProductCategory" class="select" required></select>
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div>
+            <label for="newProductBrand" class="field-label">Brand *</label>
+            <select id="newProductBrand" class="select"></select>
+          </div>
+          <div>
+            <label for="newBrandCustom" class="field-label">Or New Brand Name</label>
+            <input type="text" id="newBrandCustom" class="input" placeholder="Leave blank if selected">
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div>
+            <label for="newProductSize" class="field-label">Display Size</label>
+            <input type="text" id="newProductSize" class="input" placeholder="e.g. 500 grams">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 90px; gap: 8px;">
+            <div>
+              <label for="newProductWeight" class="field-label">Weight Value</label>
+              <input type="number" id="newProductWeight" class="input" min="0" step="0.01" placeholder="500">
+            </div>
+            <div>
+              <label for="newProductUnit" class="field-label">Unit</label>
+              <input type="text" id="newProductUnit" class="input" value="g">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="newProductDesc" class="field-label">Description</label>
+          <textarea id="newProductDesc" class="textarea" placeholder="Short product description..."></textarea>
+        </div>
+
+        <div>
+          <label for="newProductIngredients" class="field-label">Ingredients</label>
+          <input type="text" id="newProductIngredients" class="input" placeholder="e.g. Milk, live cultures">
+        </div>
+
+        <div class="modal-grid-2" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div>
+            <label for="newCalories" class="field-label">Calories</label>
+            <input type="number" id="newCalories" class="input" min="0" placeholder="120">
+          </div>
+          <div>
+            <label for="newProtein" class="field-label">Protein (g)</label>
+            <input type="number" id="newProtein" class="input" min="0" placeholder="10">
+          </div>
+          <div>
+            <label for="newFat" class="field-label">Fat (g)</label>
+            <input type="number" id="newFat" class="input" min="0" placeholder="4">
+          </div>
+        </div>
+
+        <div id="addOnlyFields" class="form-stack">
+          <div class="modal-grid-2">
+            <div>
+              <label for="newStoreSelect" class="field-label">Initial Store (Optional)</label>
+              <select id="newStoreSelect" class="select"></select>
+            </div>
+            <div>
+              <label for="newStorePrice" class="field-label">Store Price (PKR)</label>
+              <input type="number" id="newStorePrice" class="input" min="1" step="0.01" placeholder="e.g. 420">
+            </div>
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:9px;font-size:0.85rem;color:var(--ink-secondary);cursor:pointer;">
+            <input type="checkbox" id="newAutoExtract" checked style="margin-top:3px;width:16px;height:16px;accent-color:var(--brand-forest);">
+            <span><strong>Automatically extract &amp; validate attributes on save</strong> (runs multimodal extraction, verifies high-confidence values, and flags uncertain ones for review).</span>
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 6px;">
+          <button type="button" class="btn btn-outline" data-close-modal="addProductModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveProductSubmitBtn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./js/db.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

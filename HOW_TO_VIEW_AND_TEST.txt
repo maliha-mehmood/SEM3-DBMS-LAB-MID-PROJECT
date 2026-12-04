@@ -1,0 +1,108 @@
+========================================================================
+INSTACART CATALOG MANAGER — MULTIMODAL ATTRIBUTE EXTRACTION
+Case Study Solution & Instructor Testing Guide
+========================================================================
+
+1. CASE STUDY DEMANDS & HOW WE SOLVED THEM
+------------------------------------------
+Based on "Case Study 128 161 137.docx" ("Instacart — Scaling Catalog
+Attribute Extraction with Multi-modal LLMs") and the database file
+"create_database_instacart_catalog_ (1) (2).sql":
+
+  1) Incomplete & Inconsistent Store Data
+     - Demanded: Normalize messy product feeds across stores & categories.
+     - Solved: Centralized schema covering 6 categories (Fruits,
+       Vegetables, Dairy, Beverages, Snacks, Household Essentials),
+       normalized brands, weight/size, nutrition JSON, and PKR pricing.
+
+  2) Useful Information Hidden in Product Images
+     - Demanded: Analyze both descriptions and images to extract attributes.
+     - Solved: Multimodal extraction pipeline tracks image and description
+       sources per run (extraction_runs & product_images).
+
+  3) Automated Add -> Extract -> Validate -> Verify Workflow
+     - Demanded: When a new product is added, process available data,
+       extract attributes, validate results, and save verified records.
+     - Solved: Adding a product automatically runs attribute extraction,
+       auto-verifies high-confidence outputs (>=80%), and routes uncertain
+       outputs to the Human Review Queue.
+
+  4) Duplicate Prevention & Data Consistency
+     - Demanded: Keep accurate records and prevent duplicate entries.
+     - Solved: Enforces unique (product_name, brand_id) master records;
+       multiple stores attach independent prices to the same item.
+
+  5) Search by Name, Brand, Category & Dietary Attributes
+     - Demanded: Efficient search across product traits & dietary needs.
+     - Solved: Real-time search across names/ingredients plus Category,
+       Brand, Dietary Attribute, and Store filters.
+
+  6) Error Tracking, Review & LLM Accuracy Measurement
+     - Demanded: Track extraction errors, review uncertain results, and
+       measure extraction accuracy.
+     - Solved: Uncertain results (<80%) pause for human approval and log
+       errors in extraction_errors, while live extraction accuracy %
+       updates across runs.
+
+
+2. HOW THE DATABASE WORKS WITH THIS GUI
+---------------------------------------
+All 11 MySQL tables (attributes, brands, categories, products,
+product_attributes, product_images, stores, store_products,
+extraction_runs, extraction_results, extraction_errors) and their
+exact seed data from create_database_instacart_catalog_ (1) (2).sql
+are modeled in js/db.js with browser localStorage persistence.
+No XAMPP server is needed to run or test this GUI.
+
+
+3. HOW THE INSTRUCTOR CAN VIEW THIS PROJECT
+-------------------------------------------
+Option A (GitHub Pages Live Link):
+  Open the GitHub Pages URL in any mobile or desktop browser.
+
+Option B (Local Machine):
+  Double-click "index.html" (or run "python -m http.server 8000" and
+  open http://localhost:8000).
+
+
+4. STEP-BY-STEP FUNCTIONALITIES TO TEST
+---------------------------------------
+[Test 1] Search & Dietary Attribute Filtering
+  - Open "Catalog".
+  - Search by keyword (e.g., "milk" or "apple") and test Category,
+    Brand, Dietary Attribute, and Store dropdowns.
+  - Click "View Details" on any product to inspect nutrition, verified
+    attributes, and multi-store prices.
+
+[Test 2] Add & Edit Products + Upload Product Images
+  - In "Catalog", click "+ Add Product".
+  - Enter a new product (e.g., Greek Yogurt, Daily Choice, Dairy),
+    upload a photo via "Upload Image" (or enter an image URL/path),
+    keep "Automatically extract & validate attributes on save" checked,
+    and click "Save Product".
+  - Click "Edit" on any product card (or "Edit Product Details" inside
+    View Details) to modify its name, size, ingredients, nutrition, or
+    image and save changes.
+
+[Test 3] Duplicate Prevention Guard
+  - Open "+ Add Product" and click "Fill Duplicate Example"
+    (Whole Milk + Daily Choice), then click "Save Product".
+  - Confirm that the duplicate entry is blocked with a clear alert.
+
+[Test 4] Multi-Store Pricing on One Master Product
+  - Open "Stores & Pricing".
+  - Add a price for "Whole Milk — Daily Choice" at "Daily Superstore
+    (Islamabad)" and verify it appears under the same master product.
+
+[Test 5] Human Review of Uncertain Results
+  - Open "Extraction & Review".
+  - Find the seeded pending item "Apple Juice — Ingredients" (65%
+    confidence), edit or approve the value, and watch it verify into
+    product_attributes and update the pending count and accuracy %.
+
+[Test 6] Error Tracking, Accuracy & Reset
+  - Run a new "Product Image (OCR + Vision)" extraction on any item.
+  - Observe the updated "Overall Extraction Accuracy" card and inspect
+    "Flagged Extraction Errors" to mark issues resolved or reopened.
+  - Click "Reset Data" in the header anytime to restore seed records.
+========================================================================
