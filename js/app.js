@@ -44,7 +44,6 @@
     extractionForm: document.getElementById('extractionForm'),
     extractProductSelect: document.getElementById('extractProductSelect'),
     extractSourceSelect: document.getElementById('extractSourceSelect'),
-    extractModelSelect: document.getElementById('extractModelSelect'),
     reviewStatusFilter: document.getElementById('reviewStatusFilter'),
     runsList: document.getElementById('runsList'),
     reviewList: document.getElementById('reviewList'),
@@ -445,7 +444,7 @@
             <span class="review-product">Run #${run.run_id} &bull; ${escapeHtml(prodName)}</span>
             <span class="pill pill-neutral">${escapeHtml(run.source_type)}</span>
           </div>
-          <div class="review-meta">${escapeHtml(run.model_name)} &bull; ${escapeHtml(accText)} &bull; ${escapeHtml(run.started_at)}</div>
+          <div class="review-meta">${escapeHtml(accText)} &bull; ${escapeHtml(run.started_at)}</div>
         </div>
       `;
     }).join('');
@@ -846,8 +845,7 @@
       try {
         const outcome = db.runExtraction(
           els.extractProductSelect.value,
-          els.extractSourceSelect.value,
-          els.extractModelSelect.value
+          els.extractSourceSelect.value
         );
         refreshAll();
         if (outcome.lowConfidenceCount > 0) {

@@ -5,9 +5,9 @@ Case Study Solution & Instructor Testing Guide
 University : Hyderabad Institute For Technology and Management Sciences
 Department : Faculty of Computing and Emerging Technologies (FCET)
 Course     : Database Systems Lab (Mid-Semester Project)
-Supervised : Sir Sharique (sharique@hitms.edu.pk)
-Team       : Maliha Mehmood (25BSCS128), Hazim Khan (25BSCS137),
-             Humera Shakeel (25BSCS161)
+Supervised : Sir Sharique (Supervisor Email: sharique@hitms.edu.pk)
+Team       : Maliha Mehmood (25BSCS128 — Group Leader),
+             Hazim Khan (25BSCS137), Humera Shakeel (25BSCS161)
 ========================================================================
 
 1. CASE STUDY DEMANDS & HOW WE SOLVED THEM
