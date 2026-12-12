@@ -1,5 +1,10 @@
 # Instacart Catalog Manager — Multimodal Attribute Extraction
 
+**Mid-Semester Project — Database Systems Lab**  
+**Hyderabad Institute For Technology and Management Sciences** | Faculty of Computing and Emerging Technologies (FCET)  
+**Supervised by:** Sir Sharique (`sharique@hitms.edu.pk`)  
+**Group Members:** Maliha Mehmood (`25BSCS128`), Hazim Khan (`25BSCS137`), Humera Shakeel (`25BSCS161`)
+
 A responsive web interface for the **Instacart: Scaling Catalog Attribute Extraction with Multi-modal LLMs** case study.
 
 > **Text + images in. Clean, searchable catalog out.**

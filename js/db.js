@@ -4,7 +4,7 @@
  * with constraint enforcement (unique keys, foreign keys) and localStorage persistence.
  */
 
-const STORAGE_KEY = 'instacart_catalog_db_v1';
+const STORAGE_KEY = 'instacart_catalog_db_v2';
 
 const SEED_DATA = {
   attributes: [
@@ -74,12 +74,57 @@ const SEED_DATA = {
       nutritional_info: { calories: 160, protein_g: 2, fat_g: 10 },
       created_at: '2026-10-17 14:56:38',
       updated_at: '2026-10-17 14:56:38'
+    },
+    {
+      product_id: 4,
+      product_name: 'Fresh Bananas',
+      brand_id: 1,
+      category_id: 1,
+      product_size: '1 dozen',
+      weight_value: 1200.00,
+      weight_unit: 'g',
+      description: 'Naturally sweet ripe yellow bananas',
+      ingredients: 'Fresh bananas',
+      nutritional_info: { calories: 105, protein_g: 1, fat_g: 0 },
+      created_at: '2026-10-17 15:10:00',
+      updated_at: '2026-10-17 15:10:00'
+    },
+    {
+      product_id: 5,
+      product_name: 'Baby Spinach',
+      brand_id: 3,
+      category_id: 2,
+      product_size: '250 grams',
+      weight_value: 250.00,
+      weight_unit: 'g',
+      description: 'Pre-washed tender baby spinach leaves',
+      ingredients: 'Spinach',
+      nutritional_info: { calories: 23, protein_g: 3, fat_g: 0 },
+      created_at: '2026-10-17 15:11:00',
+      updated_at: '2026-10-17 15:11:00'
+    },
+    {
+      product_id: 6,
+      product_name: 'Dishwashing Liquid',
+      brand_id: 2,
+      category_id: 6,
+      product_size: '750 ml',
+      weight_value: 750.00,
+      weight_unit: 'ml',
+      description: 'Concentrated lemon-scented dishwashing liquid',
+      ingredients: 'Anionic surfactants, lemon fragrance, water',
+      nutritional_info: null,
+      created_at: '2026-10-17 15:12:00',
+      updated_at: '2026-10-17 15:12:00'
     }
   ],
   product_images: [
     { image_id: 1, product_id: 1, image_url: 'images/whole_milk.jpg', image_type: 'product', uploaded_at: '2026-10-17 14:57:19' },
     { image_id: 2, product_id: 2, image_url: 'images/apple_juice.jpg', image_type: 'product', uploaded_at: '2026-10-17 14:57:19' },
-    { image_id: 3, product_id: 3, image_url: 'images/potato_chips.jpg', image_type: 'product', uploaded_at: '2026-10-17 14:57:19' }
+    { image_id: 3, product_id: 3, image_url: 'images/potato_chips.jpg', image_type: 'product', uploaded_at: '2026-10-17 14:57:19' },
+    { image_id: 4, product_id: 4, image_url: 'images/fresh_bananas.jpg', image_type: 'product', uploaded_at: '2026-10-17 15:10:00' },
+    { image_id: 5, product_id: 5, image_url: 'images/baby_spinach.jpg', image_type: 'product', uploaded_at: '2026-10-17 15:11:00' },
+    { image_id: 6, product_id: 6, image_url: 'images/dishwashing_liquid.jpg', image_type: 'product', uploaded_at: '2026-10-17 15:12:00' }
   ],
   product_attributes: [
     { product_attribute_id: 1, product_id: 1, attribute_id: 1, attribute_value: '150', verification_status: 'verified', updated_at: '2026-10-17 14:58:02' },
@@ -88,26 +133,45 @@ const SEED_DATA = {
     { product_attribute_id: 4, product_id: 2, attribute_id: 1, attribute_value: '110', verification_status: 'verified', updated_at: '2026-10-17 14:58:02' },
     { product_attribute_id: 5, product_id: 2, attribute_id: 4, attribute_value: 'Not assessed', verification_status: 'verified', updated_at: '2026-10-17 14:58:02' },
     { product_attribute_id: 6, product_id: 3, attribute_id: 1, attribute_value: '160', verification_status: 'verified', updated_at: '2026-10-17 14:58:02' },
-    { product_attribute_id: 7, product_id: 3, attribute_id: 5, attribute_value: 'Not assessed', verification_status: 'verified', updated_at: '2026-10-17 14:58:02' }
+    { product_attribute_id: 7, product_id: 3, attribute_id: 5, attribute_value: 'Not assessed', verification_status: 'verified', updated_at: '2026-10-17 14:58:02' },
+    { product_attribute_id: 8, product_id: 4, attribute_id: 1, attribute_value: '105', verification_status: 'verified', updated_at: '2026-10-17 15:10:00' },
+    { product_attribute_id: 9, product_id: 4, attribute_id: 2, attribute_value: '1', verification_status: 'verified', updated_at: '2026-10-17 15:10:00' },
+    { product_attribute_id: 10, product_id: 4, attribute_id: 4, attribute_value: 'Vegan, Gluten-Free', verification_status: 'verified', updated_at: '2026-10-17 15:10:00' },
+    { product_attribute_id: 11, product_id: 5, attribute_id: 1, attribute_value: '23', verification_status: 'verified', updated_at: '2026-10-17 15:11:00' },
+    { product_attribute_id: 12, product_id: 5, attribute_id: 2, attribute_value: '3', verification_status: 'verified', updated_at: '2026-10-17 15:11:00' },
+    { product_attribute_id: 13, product_id: 5, attribute_id: 4, attribute_value: 'Vegan, Dairy-Free', verification_status: 'verified', updated_at: '2026-10-17 15:11:00' },
+    { product_attribute_id: 14, product_id: 6, attribute_id: 4, attribute_value: 'Non-Food Item', verification_status: 'verified', updated_at: '2026-10-17 15:12:00' },
+    { product_attribute_id: 15, product_id: 6, attribute_id: 5, attribute_value: 'Not applicable', verification_status: 'verified', updated_at: '2026-10-17 15:12:00' }
   ],
   store_products: [
     { store_product_id: 1, store_id: 1, product_id: 1, price: 250.00, currency: 'PKR', availability_status: 'available' },
     { store_product_id: 2, store_id: 1, product_id: 2, price: 300.00, currency: 'PKR', availability_status: 'available' },
     { store_product_id: 3, store_id: 2, product_id: 1, price: 260.00, currency: 'PKR', availability_status: 'available' },
     { store_product_id: 4, store_id: 2, product_id: 3, price: 180.00, currency: 'PKR', availability_status: 'available' },
-    { store_product_id: 5, store_id: 3, product_id: 2, price: 310.00, currency: 'PKR', availability_status: 'available' }
+    { store_product_id: 5, store_id: 3, product_id: 2, price: 310.00, currency: 'PKR', availability_status: 'available' },
+    { store_product_id: 6, store_id: 1, product_id: 4, price: 280.00, currency: 'PKR', availability_status: 'available' },
+    { store_product_id: 7, store_id: 3, product_id: 4, price: 295.00, currency: 'PKR', availability_status: 'available' },
+    { store_product_id: 8, store_id: 2, product_id: 5, price: 190.00, currency: 'PKR', availability_status: 'available' },
+    { store_product_id: 9, store_id: 3, product_id: 5, price: 210.00, currency: 'PKR', availability_status: 'available' },
+    { store_product_id: 10, store_id: 1, product_id: 6, price: 340.00, currency: 'PKR', availability_status: 'available' },
+    { store_product_id: 11, store_id: 2, product_id: 6, price: 350.00, currency: 'PKR', availability_status: 'available' },
+    { store_product_id: 12, store_id: 3, product_id: 6, price: 330.00, currency: 'PKR', availability_status: 'available' }
   ],
   extraction_runs: [
     { run_id: 1, product_id: 1, model_name: 'Demo-LLM', source_type: 'description', run_status: 'completed', started_at: '2026-10-17 14:58:31', completed_at: '2026-10-17 14:58:35', overall_accuracy: 92.50 },
     { run_id: 2, product_id: 2, model_name: 'Demo-LLM', source_type: 'image', run_status: 'completed', started_at: '2026-10-17 14:58:31', completed_at: '2026-10-17 14:58:38', overall_accuracy: 67.50 },
-    { run_id: 3, product_id: 3, model_name: 'Demo-LLM', source_type: 'description', run_status: 'completed', started_at: '2026-10-17 14:58:31', completed_at: '2026-10-17 14:58:34', overall_accuracy: 98.00 }
+    { run_id: 3, product_id: 3, model_name: 'Demo-LLM', source_type: 'description', run_status: 'completed', started_at: '2026-10-17 14:58:31', completed_at: '2026-10-17 14:58:34', overall_accuracy: 98.00 },
+    { run_id: 4, product_id: 4, model_name: 'Multimodal-LLM-v2', source_type: 'multimodal', run_status: 'completed', started_at: '2026-10-17 15:10:05', completed_at: '2026-10-17 15:10:09', overall_accuracy: 94.00 },
+    { run_id: 5, product_id: 5, model_name: 'Multimodal-LLM-v2', source_type: 'description', run_status: 'completed', started_at: '2026-10-17 15:11:05', completed_at: '2026-10-17 15:11:08', overall_accuracy: 91.00 }
   ],
   extraction_results: [
     { result_id: 1, run_id: 1, attribute_id: 1, extracted_value: '150', confidence_score: 0.9500, review_status: 'approved', verified_value: '150', reviewed_at: '2026-10-17 15:02:00' },
     { result_id: 2, run_id: 1, attribute_id: 2, extracted_value: '8', confidence_score: 0.9000, review_status: 'approved', verified_value: '8', reviewed_at: '2026-10-17 15:02:00' },
     { result_id: 3, run_id: 2, attribute_id: 1, extracted_value: '110', confidence_score: 0.7000, review_status: 'approved', verified_value: '110', reviewed_at: '2026-10-17 15:09:27' },
     { result_id: 4, run_id: 2, attribute_id: 3, extracted_value: 'Apple juice concentrate', confidence_score: 0.6500, review_status: 'pending', verified_value: null, reviewed_at: null },
-    { result_id: 5, run_id: 3, attribute_id: 1, extracted_value: '160', confidence_score: 0.9800, review_status: 'approved', verified_value: '160', reviewed_at: '2026-10-17 15:03:00' }
+    { result_id: 5, run_id: 3, attribute_id: 1, extracted_value: '160', confidence_score: 0.9800, review_status: 'approved', verified_value: '160', reviewed_at: '2026-10-17 15:03:00' },
+    { result_id: 6, run_id: 4, attribute_id: 4, extracted_value: 'Vegan, Gluten-Free', confidence_score: 0.9400, review_status: 'approved', verified_value: 'Vegan, Gluten-Free', reviewed_at: '2026-10-17 15:10:10' },
+    { result_id: 7, run_id: 5, attribute_id: 4, extracted_value: 'Vegan, Dairy-Free', confidence_score: 0.9100, review_status: 'approved', verified_value: 'Vegan, Dairy-Free', reviewed_at: '2026-10-17 15:11:09' }
   ],
   extraction_errors: [
     { error_id: 1, run_id: 2, error_type: 'Low confidence', error_message: 'Nutrition information needs manual verification', error_timestamp: '2026-10-17 14:59:51', resolved: 1 }
